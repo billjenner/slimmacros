@@ -290,13 +290,6 @@
                       <template v-else>
                         <div class="row q-col-gutter-x-sm q-col-gutter-y-xs">
                           <div class="col-12 col-sm-4 text-caption text-accent">Exercise</div>
-                          <div
-                            v-for="field in exerciseFields"
-                            :key="field"
-                            class="col-6 col-sm-2 text-caption text-accent"
-                          >
-                            {{ field[0].toUpperCase() + field.slice(1) }}
-                          </div>
                         </div>
                         <q-separator class="q-mt-xs" />
                       </template>
@@ -326,7 +319,13 @@
                         </div>
                         <div v-for="field in exerciseFields" :key="field" class="col-6 col-sm-2">
                           <div class="text-caption text-grey-7">
-                            {{ entry[field] ?? '-' }}
+                            <template v-if="entry[field] != null && entry[field] !== ''">
+                              <span class="text-accent">
+                                {{ field[0].toUpperCase() + field.slice(1) }}:
+                              </span>
+                              <span class="text-weight-bold">{{ entry[field] }}</span>
+                            </template>
+                            <span v-else class="text-weight-bold">-</span>
                           </div>
                         </div>
                       </div>

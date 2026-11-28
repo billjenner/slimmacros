@@ -114,6 +114,7 @@
         <q-btn
           type="submit"
           color="primary"
+          class="q-mr-sm"
           :label="editingId ? 'Update Exercise' : 'Save Exercise'"
           :loading="saving"
         />
@@ -131,9 +132,13 @@
         <q-item-section>
           <q-item-label>{{ row.name }}</q-item-label>
           <q-item-label caption>{{ row.video_path || row.image_path }}</q-item-label>
+          <div class="row q-gutter-x-md text-caption text-grey-7">
+            <div><span class="text-accent">Weight:</span> {{ row.weight ?? '-' }}</div>
+            <div><span class="text-accent">Reps:</span> {{ row.reps ?? '-' }}</div>
+            <div><span class="text-accent">Sets:</span> {{ row.sets ?? '-' }}</div>
+            <div><span class="text-accent">Duration:</span> {{ row.duration ?? '-' }}</div>
+          </div>
           <q-item-label caption>
-            Weight: {{ row.weight ?? '-' }}, Reps: {{ row.reps ?? '-' }}, Sets:
-            {{ row.sets ?? '-' }}, Duration: {{ row.duration ?? '-' }},
             <template v-if="isAdmin">
               Active: {{ row.is_active ? 'Yes' : 'No' }}, System defined:
               {{ row.system_defined ? 'Yes' : 'No' }},
