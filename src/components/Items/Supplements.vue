@@ -227,7 +227,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
 import { useUsersStore } from 'stores/users'
 import { usesupplementsStore } from 'stores/supplements'
-import { notifySuccess } from '../utils/notify'
+import { notifySuccess } from '../../utils/notify'
 
 defineProps({
   embedded: {

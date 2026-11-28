@@ -300,9 +300,9 @@ import {
   hasValue,
   isValidProfileNumber,
   shouldHighlightLoadTemplate,
-} from '../utils/rules'
-import { notifySuccess } from '../utils/notify'
-import macroTemplates from '../components/macros.json'
+} from '../../utils/rules'
+import { notifySuccess } from '../../utils/notify'
+import macroTemplates from '../macros.json'
 
 defineProps({
   embedded: {

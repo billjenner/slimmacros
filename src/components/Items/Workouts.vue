@@ -349,12 +349,12 @@ import { useUsersStore } from 'stores/users'
 import { useWorkoutsStore } from 'stores/workouts'
 import ExerciseMediaPreview from 'src/components/Items/ExerciseMediaPreview.vue'
 import { supabase } from 'src/lib/supabase'
-import { notifySuccess } from '../utils/notify'
+import { notifySuccess } from '../../utils/notify'
 import {
   availableWorkoutExercises,
   loadWorkoutExercises,
   optionalNonNegativeIntegerRule,
-} from '../utils/workoutExercises'
+} from '../../utils/workoutExercises'
 
 defineProps({
   embedded: {

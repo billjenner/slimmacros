@@ -143,7 +143,7 @@ const routes = [
       },
       {
         path: 'profile',
-        component: () => import('src/pages/Profile.vue'),
+        component: () => import('components/Items/Profile.vue'),
         meta: {
           requiresAuth: true,
           seo: {
@@ -193,7 +193,7 @@ const routes = [
       },
       {
         path: 'food',
-        component: () => import('pages/Food.vue'),
+        component: () => import('components/Items/Food.vue'),
         meta: {
           requiresAuth: true,
           seo: {
@@ -205,7 +205,7 @@ const routes = [
       },
       {
         path: 'workouts',
-        component: () => import('pages/Workouts.vue'),
+        component: () => import('components/Items/Workouts.vue'),
         meta: {
           requiresAuth: true,
           seo: {
@@ -217,7 +217,7 @@ const routes = [
       },
       {
         path: 'supplements',
-        component: () => import('pages/Supplements.vue'),
+        component: () => import('components/Items/Supplements.vue'),
         meta: {
           requiresAuth: true,
           seo: {

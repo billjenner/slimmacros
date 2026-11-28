@@ -48,10 +48,10 @@
 import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Exercise from 'components/Items/Exercise.vue'
-import FoodPage from 'pages/Food.vue'
-import ProfilePage from 'src/pages/Profile.vue'
-import SupplementsPage from 'pages/Supplements.vue'
-import WorkoutsPage from 'pages/Workouts.vue'
+import FoodPage from 'components/Items/Food.vue'
+import ProfilePage from 'components/Items/Profile.vue'
+import SupplementsPage from 'components/Items/Supplements.vue'
+import WorkoutsPage from 'components/Items/Workouts.vue'
 
 const route = useRoute()
 const router = useRouter()

@@ -72,7 +72,7 @@
               v-model="form.duration"
               type="number"
               step="1"
-              label="Duration"
+              label="Duration (minutes)"
               filled
               dense
               lazy-rules="ondemand"
@@ -82,7 +82,7 @@
           <div class="col-12">
             <q-file
               v-model="mediaFile"
-              label="Video or image (PNG, JPEG, GIF)"
+              label="Video or image (optional; PNG, JPEG, GIF)"
               accept="video/*,image/png,image/jpeg,image/gif"
               filled
               dense
@@ -109,14 +109,14 @@
           </div>
         </div>
       </q-card>
-      <div class="row q-gutter-sm">
+      <div class="row justify-end q-gutter-sm">
+        <q-btn flat label="Cancel" :disable="saving" @click="cancelForm" />
         <q-btn
           type="submit"
           color="primary"
-          :label="editingId ? 'Update' : 'Add'"
+          :label="editingId ? 'Update Exercise' : 'Save Exercise'"
           :loading="saving"
         />
-        <q-btn v-if="editingId" flat label="Cancel" @click="resetForm" />
       </div>
     </q-form>
 
@@ -240,6 +240,11 @@ function resetForm() {
   formRef.value?.resetValidation()
 }
 
+function cancelForm() {
+  resetForm()
+  showExerciseForm.value = false
+}
+
 async function load() {
   const requestId = ++loadRequestId
   const userId = usersStore.currentUser?.user_id
@@ -321,10 +326,6 @@ async function save() {
   const userId = usersStore.currentUser?.user_id
   if (!editingId.value && !userId) {
     error.value = 'Please log in to add an exercise.'
-    return
-  }
-  if (!editingId.value && !mediaFile.value) {
-    error.value = 'Please choose a video or image to upload.'
     return
   }
   saving.value = true
