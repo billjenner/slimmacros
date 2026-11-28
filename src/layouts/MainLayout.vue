@@ -81,7 +81,7 @@
             />
           </template>
           <q-btn
-            v-if="!(usersStore.currentUser && usersStore.currentUser.email)"
+            v-if="showLogin"
             flat
             icon="login"
             label="LOGIN"
@@ -93,7 +93,7 @@
             @mouseleave="hoveredPath = null"
           />
           <q-btn
-            v-else
+            v-else-if="isSignedIn"
             flat
             round
             :label="userInitials"
@@ -236,7 +236,7 @@
           <q-item-section>Exercise</q-item-section>
         </q-item>
         <q-item
-          v-if="!(usersStore.currentUser && usersStore.currentUser.email)"
+          v-if="showLogin"
           :active="route.path === '/login'"
           clickable
           v-ripple
@@ -247,7 +247,7 @@
           </q-item-section>
           <q-item-section>Login</q-item-section>
         </q-item>
-        <q-item v-else clickable v-ripple @click="signOut()">
+        <q-item v-else-if="isSignedIn" clickable v-ripple @click="signOut()">
           <q-item-section avatar>
             <q-icon name="logout" />
           </q-item-section>
@@ -346,6 +346,9 @@ const userInitials = computed(() => {
 })
 
 const isSignedIn = computed(() => Boolean(usersStore.currentUser && usersStore.currentUser.email))
+const showLogin = computed(
+  () => !isSignedIn.value && !route.matched.some((record) => record.path === '/login'),
+)
 const showGettingStarted = computed(
   () =>
     isSignedIn.value &&
