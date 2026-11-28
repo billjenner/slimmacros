@@ -166,14 +166,17 @@
                     :disable="!basicStepsComplete || finalStepComplete !== false || loading"
                     @click="completeFinalStep"
                   />
-                  <q-btn flat color="primary" label="View dashboard" to="/dashboard" />
                 </div>
               </q-item-section>
             </q-item>
           </q-list>
 
-          <div v-if="foodLogComplete" class="q-pa-md">
-            <q-banner v-if="workoutLogComplete === false" rounded class="bg-grey-2 q-mb-sm">
+          <div class="q-pa-md">
+            <q-banner
+              v-if="foodLogComplete && workoutLogComplete === false"
+              rounded
+              class="bg-grey-2 q-mb-sm"
+            >
               <template #avatar>
                 <q-icon name="fitness_center" color="primary" />
               </template>
@@ -183,7 +186,11 @@
               </template>
             </q-banner>
 
-            <q-banner v-if="supplementLogComplete === false" rounded class="bg-grey-2">
+            <q-banner
+              v-if="foodLogComplete && supplementLogComplete === false"
+              rounded
+              class="bg-grey-2 q-mb-sm"
+            >
               <template #avatar>
                 <q-icon name="medication" color="primary" />
               </template>
@@ -191,6 +198,16 @@
               consumption.
               <template #action>
                 <q-btn flat color="primary" label="Log a supplement" to="/log?tab=supplements" />
+              </template>
+            </q-banner>
+
+            <q-banner rounded class="bg-grey-2">
+              <template #avatar>
+                <q-icon name="view_kanban" color="primary" />
+              </template>
+              Review your feedback and progress on the Dashboard.
+              <template #action>
+                <q-btn flat color="primary" label="View dashboard" to="/dashboard" />
               </template>
             </q-banner>
           </div>
