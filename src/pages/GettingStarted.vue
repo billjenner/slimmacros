@@ -38,6 +38,35 @@
           </q-banner>
 
           <q-list separator aria-label="Getting started steps">
+            <q-item>
+              <q-item-section avatar>
+                <q-spinner v-if="loading" color="primary" size="24px" />
+                <q-icon
+                  v-else
+                  :name="statusIcon(disclaimerComplete)"
+                  :color="statusColor(disclaimerComplete)"
+                  size="sm"
+                />
+              </q-item-section>
+              <q-item-section>
+                <q-item-label class="text-weight-medium">1. Disclaimer</q-item-label>
+                <q-item-label caption>
+                  Always follow the guidance and recommendations of your healthcare providers
+                  regarding your health, fitness, nutrition, and overall well-being. Slim Macros is
+                  a tracking tool intended for informational purposes only and assumes no
+                  responsibility or liability for decisions or actions taken based on the
+                  information recorded or provided through this application.
+                </q-item-label>
+                <q-btn
+                  v-if="!disclaimerComplete"
+                  class="self-start q-mt-sm"
+                  color="primary"
+                  label="I acknowledge"
+                  @click="disclaimerAcknowledged = true"
+                />
+              </q-item-section>
+            </q-item>
+
             <q-item clickable v-ripple to="/items?tab=profile">
               <q-item-section avatar>
                 <q-spinner v-if="loading" color="primary" size="24px" />
@@ -49,7 +78,7 @@
                 />
               </q-item-section>
               <q-item-section>
-                <q-item-label class="text-weight-medium">1. Create a profile</q-item-label>
+                <q-item-label class="text-weight-medium">2. Create a profile</q-item-label>
                 <q-item-label caption>
                   Items &gt; Profile &gt; Enter user details &gt; Select a Diet Type &gt; load
                   template &gt; Save Profile
@@ -71,7 +100,7 @@
                 />
               </q-item-section>
               <q-item-section>
-                <q-item-label class="text-weight-medium">2. Add a food item</q-item-label>
+                <q-item-label class="text-weight-medium">3. Add a food item</q-item-label>
                 <q-item-label caption>
                   Items &gt; Food &gt; Add Food &gt; Enter Details &gt; Save Food
                 </q-item-label>
@@ -92,7 +121,7 @@
                 />
               </q-item-section>
               <q-item-section>
-                <q-item-label class="text-weight-medium">3. Log food consumption</q-item-label>
+                <q-item-label class="text-weight-medium">4. Log food consumption</q-item-label>
                 <q-item-label caption>
                   Log &gt; Food &gt; Select a Food Item &gt; enter number of servings &gt; Add to
                   Log
@@ -114,13 +143,14 @@
                 />
               </q-item-section>
               <q-item-section>
-                <q-item-label class="text-weight-medium">4. Explore more</q-item-label>
+                <q-item-label class="text-weight-medium">5. Explore more</q-item-label>
                 <q-item-label caption>
                   <template v-if="basicStepsComplete">
                     You've completed the basic steps to log and track food.
                   </template>
                   <template v-else>
-                    Complete the first three steps to get started logging and tracking food.
+                    Complete the profile, food, and food-log steps to get started logging and
+                    tracking food.
                   </template>
                   You can similarly track workouts and exercises, supplements, and weight. Review
                   feedback and progress on the Dashboard.
@@ -197,8 +227,19 @@ const foodLogComplete = ref(null)
 const workoutLogComplete = ref(null)
 const supplementLogComplete = ref(null)
 const finalStepComplete = ref(null)
+const disclaimerAcknowledged = ref(false)
 const savingCompletion = ref(false)
 const completionError = ref('')
+const disclaimerComplete = computed(
+  () =>
+    disclaimerAcknowledged.value ||
+    [
+      profileComplete.value,
+      foodComplete.value,
+      foodLogComplete.value,
+      finalStepComplete.value,
+    ].includes(true),
+)
 const basicStepsComplete = computed(() =>
   hasCompletedFoodSetup(profileComplete.value, foodComplete.value, foodLogComplete.value),
 )
