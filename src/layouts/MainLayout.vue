@@ -92,19 +92,54 @@
             @mouseover="hoveredPath = '/login'"
             @mouseleave="hoveredPath = null"
           />
+          <q-spinner
+            v-else-if="sessionStatus === 'checking'"
+            color="white"
+            size="24px"
+            class="q-mx-md"
+            aria-label="Checking sign-in status"
+          />
+          <q-btn
+            v-else-if="sessionStatus === 'error'"
+            flat
+            round
+            icon="sync_problem"
+            aria-label="Retry checking sign-in status"
+            class="q-mx-sm"
+            @click="refreshSessionProfile"
+          >
+            <q-tooltip>{{ sessionError }} Click to retry.</q-tooltip>
+          </q-btn>
           <q-btn
             v-else-if="isSignedIn"
             flat
             round
-            :label="userInitials"
+            :label="profileLoading || profileError ? undefined : userInitials || undefined"
+            :icon="
+              profileLoading
+                ? undefined
+                : profileError
+                  ? 'error_outline'
+                  : userInitials
+                    ? undefined
+                    : 'account_circle'
+            "
             aria-label="Sign out"
             class="q-mx-sm user-initials-button"
             @click="signOut()"
           >
-            <q-tooltip>Sign out</q-tooltip>
+            <q-spinner v-if="profileLoading" color="white" size="24px" />
+            <q-tooltip>{{ profileTooltip }}</q-tooltip>
           </q-btn>
         </template>
       </q-toolbar>
+      <q-banner v-if="sessionStatus === 'error' || profileError" class="bg-negative text-white">
+        {{ sessionStatus === 'error' ? sessionError : profileError }}
+        <template #action>
+          <q-btn flat color="white" label="Retry" @click="refreshSessionProfile" />
+          <q-btn flat color="white" label="Sign out" @click="signOut()" />
+        </template>
+      </q-banner>
     </q-header>
 
     <q-drawer v-model="leftDrawerOpen" side="left" bordered overlay :width="172">
@@ -278,11 +313,21 @@
     <q-footer class="bg-primary text-white q-pa-sm">
       <div class="row items-center justify-between">
         <div class="text-caption">V: {{ appVersion }}-{{ appCommit }}</div>
-        <div v-if="usersStore.currentUser && usersStore.currentUser.email">
+        <div
+          v-if="
+            isSignedIn && profileStore.currentProfile?.user_id === usersStore.currentUser?.user_id
+          "
+        >
           {{ profileStore.currentProfile?.fname }}
           {{ profileStore.currentProfile?.lname }}
         </div>
-        <div v-else class="text-caption">Not logged in</div>
+        <div v-else-if="sessionStatus === 'checking'" class="text-caption">
+          Checking sign-in status
+        </div>
+        <div v-else-if="sessionStatus === 'error'" class="text-caption">
+          Sign-in status unavailable
+        </div>
+        <div v-else-if="!isSignedIn" class="text-caption">Not logged in</div>
       </div>
     </q-footer>
 
@@ -328,6 +373,7 @@ import { useQuasar } from 'quasar'
 import { useRoute, useRouter } from 'vue-router'
 import { useUsersStore } from 'stores/users'
 import { useProfileStore } from 'stores/profile'
+import { supabase } from 'src/lib/supabase'
 import OfflineConnectionCard from 'components/OfflineConnectionCard.vue'
 import { hasCompletedGettingStarted } from '../utils/getting-started'
 
@@ -343,24 +389,43 @@ const showInstallDialog = ref(false)
 const showSignOutDialog = ref(false)
 const showOfflineDialog = ref(false)
 const loadedProfileUserId = ref(null)
+const sessionStatus = ref('checking')
+const sessionError = ref('')
+const profileLoading = ref(false)
+const profileError = ref('')
+let refreshGeneration = 0
 
 const appVersion = process.env.APP_VERSION
 const appCommit = process.env.APP_COMMIT
 
 const userInitials = computed(() => {
-  const firstInitial = String(profileStore.currentProfile?.fname || '')
+  const profile =
+    profileStore.currentProfile?.user_id === usersStore.currentUser?.user_id
+      ? profileStore.currentProfile
+      : null
+  const firstInitial = String(profile?.fname || '')
     .trim()
     .charAt(0)
-  const lastInitial = String(profileStore.currentProfile?.lname || '')
+  const lastInitial = String(profile?.lname || '')
     .trim()
     .charAt(0)
 
-  return `${firstInitial}${lastInitial}`.toUpperCase() || 'U'
+  return `${firstInitial}${lastInitial}`.toUpperCase()
 })
 
-const isSignedIn = computed(() => Boolean(usersStore.currentUser && usersStore.currentUser.email))
+const profileTooltip = computed(() => {
+  if (profileLoading.value) return 'Loading profile. Click to sign out.'
+  if (profileError.value) return `${profileError.value} Click to sign out.`
+  if (!userInitials.value) return 'Profile name unavailable. Click to sign out.'
+  return 'Sign out'
+})
+const isSignedIn = computed(
+  () => sessionStatus.value === 'verified' && Boolean(usersStore.currentUser?.email),
+)
 const showLogin = computed(
-  () => !isSignedIn.value && !route.matched.some((record) => record.path === '/login'),
+  () =>
+    sessionStatus.value === 'signed-out' &&
+    !route.matched.some((record) => record.path === '/login'),
 )
 const showGettingStarted = computed(
   () =>
@@ -379,7 +444,7 @@ const isAdmin = computed(() => {
     .trim()
     .toLowerCase()
 
-  return Boolean(adminEmail) && currentEmail === adminEmail
+  return isSignedIn.value && Boolean(adminEmail) && currentEmail === adminEmail
 })
 
 async function navigate(path) {
@@ -450,30 +515,73 @@ function handleAppInstalled() {
   showInstallDialog.value = false
 }
 
+async function refreshSessionProfile() {
+  const generation = ++refreshGeneration
+  const userId = usersStore.currentUser?.user_id
+  loadedProfileUserId.value = null
+  profileError.value = ''
+  if (!userId) {
+    sessionStatus.value = 'signed-out'
+    profileLoading.value = false
+    profileStore.currentProfile = null
+    return
+  }
+
+  sessionStatus.value = 'checking'
+  sessionError.value = ''
+  try {
+    if (!supabase) throw new Error('Supabase client is not configured.')
+    const { data, error } = await supabase.auth.getSession()
+    if (generation !== refreshGeneration) return
+    if (error) throw error
+    if (!data.session?.user) {
+      await usersStore.clearCurrentUser()
+      if (!usersStore.currentUser && route.matched.some((record) => record.meta?.requiresAuth)) {
+        await router.push({ path: '/login', query: { redirect: route.fullPath } })
+      }
+      return
+    }
+    if (data.session.user.id !== userId) {
+      throw new Error('The active session belongs to a different account.')
+    }
+    const { data: userData, error: userError } = await supabase.auth.getUser()
+    if (generation !== refreshGeneration) return
+    if (userError) throw userError
+    if (userData.user?.id !== userId) {
+      throw new Error('Unable to verify the active account.')
+    }
+
+    sessionStatus.value = 'verified'
+    profileLoading.value = true
+    await profileStore.loadCurrentProfile(userId)
+    if (generation !== refreshGeneration) return
+    if (profileStore.error) {
+      profileError.value = `Unable to load profile: ${profileStore.error}`
+    } else {
+      loadedProfileUserId.value = userId
+    }
+    profileLoading.value = false
+  } catch (error) {
+    if (generation !== refreshGeneration) return
+    sessionStatus.value = 'error'
+    sessionError.value = error?.message || 'Unable to check sign-in status.'
+    profileLoading.value = false
+  }
+}
+
+function handleVisibilityChange() {
+  if (document.visibilityState === 'visible' && usersStore.currentUser?.user_id) {
+    refreshSessionProfile()
+  }
+}
+
 onMounted(() => {
   window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
   window.addEventListener('appinstalled', handleAppInstalled)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
 })
 
-watch(
-  () => usersStore.currentUser?.user_id,
-  async (userId, previousUserId, onCleanup) => {
-    let active = true
-    onCleanup(() => {
-      active = false
-    })
-    loadedProfileUserId.value = null
-    if (userId) {
-      await profileStore.loadCurrentProfile(userId)
-      if (active && !profileStore.error) {
-        loadedProfileUserId.value = userId
-      }
-    } else {
-      profileStore.currentProfile = null
-    }
-  },
-  { immediate: true },
-)
+watch(() => usersStore.currentUser?.user_id, refreshSessionProfile, { immediate: true })
 
 watch(
   () => usersStore.offlineAttempts,
@@ -494,8 +602,10 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  refreshGeneration += 1
   window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
   window.removeEventListener('appinstalled', handleAppInstalled)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
 })
 </script>
 
