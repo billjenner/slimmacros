@@ -1,6 +1,12 @@
 <template>
   <div class="feedback-link">
-    <q-btn flat no-caps label="Give Feedback" @click="showFeedbackDialog = true" />
+    <q-btn
+      v-if="!redirectPending && !showFeedbackDialog"
+      flat
+      no-caps
+      label="Give Feedback"
+      @click="showFeedbackDialog = true"
+    />
     <div v-if="redirectPending">Feedback submitted.</div>
   </div>
 
