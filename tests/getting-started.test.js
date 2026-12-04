@@ -6,6 +6,7 @@ import {
   getStartPath,
   hasCompletedFoodSetup,
   hasCompletedGettingStarted,
+  saveDisclaimerAcknowledgement,
   saveGettingStartedCompletion,
 } from '../src/utils/getting-started.js'
 
@@ -17,7 +18,7 @@ const router = createRouter({
   ],
 })
 
-test('only hides Getting Started when the current account has completed the final step', () => {
+test('only hides Getting Started after disclaimer acknowledgement and final completion', () => {
   assert.equal(hasCompletedGettingStarted('user-1', null), false)
   assert.equal(hasCompletedGettingStarted('user-1', { user_id: 'user-1' }), false)
   assert.equal(
@@ -25,11 +26,23 @@ test('only hides Getting Started when the current account has completed the fina
     false,
   )
   assert.equal(
+    hasCompletedGettingStarted('user-1', {
+      user_id: 'user-1',
+      disclaimerAcknowledged: false,
+      getting_started_completed: true,
+    }),
+    false,
+  )
+  assert.equal(
     hasCompletedGettingStarted('user-1', { user_id: 'user-2', getting_started_completed: true }),
     false,
   )
   assert.equal(
-    hasCompletedGettingStarted('user-1', { user_id: 'user-1', getting_started_completed: true }),
+    hasCompletedGettingStarted('user-1', {
+      user_id: 'user-1',
+      disclaimerAcknowledged: true,
+      getting_started_completed: true,
+    }),
     true,
   )
 })
@@ -94,6 +107,61 @@ test('does not report completion when the database update fails', async () => {
     },
   }
   await assert.rejects(saveGettingStartedCompletion({ from: () => query }, 'user-1'), failure)
+})
+
+test('saves disclaimer acknowledgement for the selected account', async () => {
+  const calls = []
+  const query = {
+    update(value) {
+      calls.push(['update', value])
+      return this
+    },
+    eq(field, value) {
+      calls.push(['eq', field, value])
+      return this
+    },
+    select(value) {
+      calls.push(['select', value])
+      return this
+    },
+    async single() {
+      return { data: { disclaimerAcknowledged: true }, error: null }
+    },
+  }
+  const client = {
+    from(table) {
+      calls.push(['from', table])
+      return query
+    },
+  }
+
+  await saveDisclaimerAcknowledgement(client, 'user-1')
+  assert.deepEqual(calls, [
+    ['from', 'profile'],
+    ['update', { disclaimerAcknowledged: true }],
+    ['eq', 'user_id', 'user-1'],
+    ['select', 'disclaimerAcknowledged'],
+  ])
+})
+
+test('does not report disclaimer acknowledgement when the database update fails', async () => {
+  const failure = new Error('Database unavailable')
+  const query = {
+    update() {
+      return this
+    },
+    eq() {
+      return this
+    },
+    select() {
+      return this
+    },
+    async single() {
+      return { data: null, error: failure }
+    },
+  }
+
+  await assert.rejects(saveDisclaimerAcknowledgement({ from: () => query }, 'user-1'), failure)
 })
 
 test('chooses a start page from the current user food logs', async () => {

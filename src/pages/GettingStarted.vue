@@ -37,14 +37,18 @@
             {{ completionError }}
           </q-banner>
 
+          <q-banner v-if="disclaimerError" class="bg-negative text-white q-mx-md q-mb-md" rounded>
+            {{ disclaimerError }}
+          </q-banner>
+
           <q-list separator aria-label="Getting started steps">
             <q-item>
               <q-item-section avatar>
                 <q-spinner v-if="loading" color="primary" size="24px" />
                 <q-icon
                   v-else
-                  :name="statusIcon(disclaimerComplete)"
-                  :color="statusColor(disclaimerComplete)"
+                  :name="statusIcon(disclaimerAcknowledged)"
+                  :color="statusColor(disclaimerAcknowledged)"
                   size="sm"
                 />
               </q-item-section>
@@ -58,11 +62,13 @@
                   information recorded or provided through this application.
                 </q-item-label>
                 <q-btn
-                  v-if="!disclaimerComplete"
+                  v-if="!disclaimerAcknowledged"
                   class="self-start q-mt-sm"
                   color="primary"
                   label="I acknowledge"
-                  @click="disclaimerAcknowledged = true"
+                  :loading="savingDisclaimer"
+                  :disable="!currentUserId || loading || savingDisclaimer"
+                  @click="acknowledgeDisclaimer"
                 />
               </q-item-section>
             </q-item>
@@ -226,7 +232,11 @@ import { useFoodLogsStore } from 'stores/food-logs'
 import { useWorkoutLogsStore } from 'stores/workout-logs'
 import { usesupplementsLogStore } from 'stores/supplements_log'
 import { supabase } from 'src/lib/supabase'
-import { hasCompletedFoodSetup, saveGettingStartedCompletion } from '../utils/getting-started'
+import {
+  hasCompletedFoodSetup,
+  saveDisclaimerAcknowledgement,
+  saveGettingStartedCompletion,
+} from '../utils/getting-started'
 
 const usersStore = useUsersStore()
 const profileStore = useProfileStore()
@@ -245,18 +255,10 @@ const workoutLogComplete = ref(null)
 const supplementLogComplete = ref(null)
 const finalStepComplete = ref(null)
 const disclaimerAcknowledged = ref(false)
+const savingDisclaimer = ref(false)
+const disclaimerError = ref('')
 const savingCompletion = ref(false)
 const completionError = ref('')
-const disclaimerComplete = computed(
-  () =>
-    disclaimerAcknowledged.value ||
-    [
-      profileComplete.value,
-      foodComplete.value,
-      foodLogComplete.value,
-      finalStepComplete.value,
-    ].includes(true),
-)
 const basicStepsComplete = computed(() =>
   hasCompletedFoodSetup(profileComplete.value, foodComplete.value, foodLogComplete.value),
 )
@@ -287,6 +289,7 @@ async function loadProgress() {
   workoutLogComplete.value = null
   supplementLogComplete.value = null
   finalStepComplete.value = null
+  disclaimerError.value = ''
 
   try {
     const user = await usersStore.restoreSessionFromAuth()
@@ -307,6 +310,13 @@ async function loadProgress() {
 
     if (!profileStore.error) {
       profileComplete.value = Boolean(profile?.diet_type)
+      if (profile && !Object.hasOwn(profile, 'disclaimerAcknowledged')) {
+        disclaimerError.value =
+          'Disclaimer acknowledgement is not configured. Apply the profile schema update and retry.'
+      } else {
+        disclaimerAcknowledged.value = profile?.disclaimerAcknowledged === true
+      }
+
       if (profile && !Object.hasOwn(profile, 'getting_started_completed')) {
         completionError.value =
           'Getting Started completion is not configured. Apply the profile schema update and retry.'
@@ -344,6 +354,37 @@ async function loadProgress() {
     progressError.value = error?.message || 'Unable to load setup progress.'
   } finally {
     loading.value = false
+  }
+}
+
+async function acknowledgeDisclaimer() {
+  if (!currentUserId.value || disclaimerAcknowledged.value || savingDisclaimer.value) {
+    return
+  }
+  if (usersStore.currentUser?.user_id !== currentUserId.value) {
+    disclaimerError.value = 'Your session changed. Reload your progress before acknowledging.'
+    return
+  }
+  if (!supabase) {
+    disclaimerError.value = 'Supabase client is not configured.'
+    return
+  }
+
+  const userId = currentUserId.value
+  disclaimerError.value = ''
+  savingDisclaimer.value = true
+  try {
+    await saveDisclaimerAcknowledgement(supabase, userId)
+    if (currentUserId.value === userId && usersStore.currentUser?.user_id === userId) {
+      disclaimerAcknowledged.value = true
+      if (profileStore.currentProfile?.user_id === userId) {
+        profileStore.currentProfile.disclaimerAcknowledged = true
+      }
+    }
+  } catch (error) {
+    disclaimerError.value = error?.message || 'Unable to save disclaimer acknowledgement.'
+  } finally {
+    savingDisclaimer.value = false
   }
 }
 
