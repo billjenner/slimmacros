@@ -4,6 +4,18 @@
       <div class="col-12 col-md-10 col-lg-8">
         <q-card flat bordered>
           <div class="q-pa-md">
+            <div class="text-h5">Welcome to Slim Macros!</div>
+            <p class="text-body2 q-mt-sm">
+              I hope you find Slim Macros helpful, easy to use, and a valuable tool in reaching your
+              health and fitness goals.
+            </p>
+            <p class="text-body2">
+              You can reach me through our
+              <a href="https://slimmacros.com/feedback">Feedback page</a>, or use the
+              <strong>Give Feedback</strong> link at the bottom of the Docs page.
+            </p>
+            <p class="text-body2">Thanks for giving Slim Macros a try!</p>
+
             <div class="text-h5">Getting Started</div>
             <div class="text-body2 text-grey-7 q-mt-sm">
               Follow these steps to get started with Slim Macros.
