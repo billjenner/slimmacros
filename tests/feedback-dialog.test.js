@@ -5,7 +5,10 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import { createRenderer, onUnmounted, reactive, ref, watch } from 'vue'
 import { sanitizeInput } from '../src/utils/sanitize.js'
 
-const source = readFileSync(new URL('../src/components/FeedbackDialog.vue', import.meta.url), 'utf8')
+const source = readFileSync(
+  new URL('../src/components/FeedbackDialog.vue', import.meta.url),
+  'utf8',
+)
 const { descriptor } = parse(source)
 
 test('feedback type selector allows one selection without chips', () => {
