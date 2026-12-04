@@ -33,6 +33,19 @@
         />
 
         <q-input
+          v-model="confirmEmail"
+          label="Confirm email"
+          type="email"
+          outlined
+          dense
+          autocomplete="off"
+          :rules="[
+            (val) => !!val || 'Confirmation email is required',
+            (val) => val === email || 'Email addresses must match',
+          ]"
+        />
+
+        <q-input
           v-model="password"
           label="Password"
           :type="showPassword ? 'text' : 'password'"
@@ -85,6 +98,7 @@ const $q = useQuasar()
 const fname = ref('')
 const lname = ref('')
 const email = ref('')
+const confirmEmail = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const message = ref('')
@@ -96,8 +110,20 @@ async function handleSubmit() {
     return
   }
 
-  if (!fname.value.trim() || !lname.value.trim() || !email.value.trim() || !password.value) {
+  if (
+    !fname.value.trim() ||
+    !lname.value.trim() ||
+    !email.value.trim() ||
+    !confirmEmail.value.trim() ||
+    !password.value
+  ) {
     message.value = 'Please fill in all required fields.'
+    messageClass.value = 'text-negative'
+    return
+  }
+
+  if (email.value !== confirmEmail.value) {
+    message.value = 'Email addresses must match.'
     messageClass.value = 'text-negative'
     return
   }
