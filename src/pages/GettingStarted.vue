@@ -4,7 +4,7 @@
       <div class="col-12 col-md-10 col-lg-8">
         <q-card flat bordered>
           <div class="q-pa-md">
-            <div class="text-h5">Welcome to Slim Macros!</div>
+            <div class="text-h4">Welcome to Slim Macros!</div>
             <p class="text-body2 q-mt-sm">
               I hope you find Slim Macros helpful, easy to use, and a valuable tool in reaching your
               health and fitness goals.
@@ -15,7 +15,9 @@
               <strong>Give Feedback</strong> link at the bottom of the Docs page.
             </p>
             <p class="text-body2">Thanks for giving Slim Macros a try!</p>
-
+            <br />
+            <br />
+            <br />
             <div class="text-h5">Getting Started</div>
             <div class="text-body2 text-grey-7 q-mt-sm">
               Follow these steps to get started with Slim Macros.
@@ -216,16 +218,6 @@
               consumption.
               <template #action>
                 <q-btn flat color="primary" label="Log a supplement" to="/log?tab=supplements" />
-              </template>
-            </q-banner>
-
-            <q-banner rounded class="bg-grey-2">
-              <template #avatar>
-                <q-icon name="view_kanban" color="primary" />
-              </template>
-              Review your feedback and progress on the Dashboard.
-              <template #action>
-                <q-btn flat color="primary" label="View dashboard" to="/dashboard" />
               </template>
             </q-banner>
           </div>
