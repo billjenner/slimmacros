@@ -42,12 +42,10 @@
                   v-model="feedbackForm.feedback_type"
                   :options="feedbackTypeOptions"
                   label="Feedback Type"
-                  multiple
                   outlined
                   dense
-                  use-chips
                   lazy-rules="ondemand"
-                  :rules="[(val) => (val && val.length > 0) || 'Select at least one type']"
+                  :rules="[(val) => !!val || 'Select a feedback type']"
                 />
 
                 <q-input
@@ -153,7 +151,7 @@ onUnmounted(() => {
 })
 
 const feedbackForm = reactive({
-  feedback_type: [],
+  feedback_type: null,
   subject: '',
   description: '',
   contact: '',
@@ -162,7 +160,7 @@ const feedbackForm = reactive({
 })
 
 function resetFeedbackForm() {
-  feedbackForm.feedback_type = []
+  feedbackForm.feedback_type = null
   feedbackForm.subject = ''
   feedbackForm.description = ''
   feedbackForm.contact = ''
@@ -225,7 +223,7 @@ async function handleFeedbackSubmit() {
     }
 
     const sanitizedFeedback = {
-      feedback_type: feedbackForm.feedback_type.join(', '),
+      feedback_type: feedbackForm.feedback_type,
       subject: sanitizeInput(feedbackForm.subject),
       description: sanitizeInput(feedbackForm.description),
       contact: sanitizeInput(feedbackForm.contact),
