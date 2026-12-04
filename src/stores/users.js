@@ -108,7 +108,8 @@ export const useUsersStore = defineStore('Users', {
       }
 
       if (!signUpData.session) {
-        this.error = 'Account created. Please check your email to confirm before logging in.'
+        this.error =
+          'Account created! Please check your email and click the confirmation link sent by Supabase Auth before logging in. Once your email is verified, you can sign in to Slim Macros.'
         return null
       }
 
