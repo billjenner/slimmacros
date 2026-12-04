@@ -195,9 +195,21 @@
           @click="navigateAndClose('/feedback')"
         >
           <q-item-section avatar>
-            <q-icon name="feedback" />
+            <q-icon name="rate_review" />
           </q-item-section>
-          <q-item-section>Feedback</q-item-section>
+          <q-item-section>Submit Feedback</q-item-section>
+        </q-item>
+        <q-item
+          v-if="isAdmin"
+          :active="route.path === '/feedback-list'"
+          clickable
+          v-ripple
+          @click="navigateAndClose('/feedback-list')"
+        >
+          <q-item-section avatar>
+            <q-icon name="list_alt" />
+          </q-item-section>
+          <q-item-section>Feedback List</q-item-section>
         </q-item>
         <q-item
           v-if="isAdmin"

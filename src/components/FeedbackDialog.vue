@@ -1,6 +1,7 @@
 <template>
   <div class="feedback-link">
     <q-btn flat no-caps label="Give Feedback" @click="showFeedbackDialog = true" />
+    <div v-if="redirectPending">Feedback submitted.</div>
   </div>
 
   <q-dialog v-model="showFeedbackDialog" persistent>
@@ -103,12 +104,17 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { onUnmounted, reactive, ref, watch } from 'vue'
 import { useQuasar } from 'quasar'
+import { useRouter } from 'vue-router'
 import { useUsersStore } from 'stores/users'
 import { useFeedbackStore } from 'stores/feedback'
 import { sanitizeInput } from '../utils/sanitize'
 import { notifySuccess } from '../utils/notify'
+
+const props = defineProps({
+  initiallyOpen: { type: Boolean, default: false },
+})
 
 const RECENT_SUBMISSION_LIMIT = 3
 const RECENT_SUBMISSION_WINDOW_DAYS = 7
@@ -123,13 +129,22 @@ const feedbackTypeOptions = [
 ]
 
 const $q = useQuasar()
+const router = useRouter()
 const usersStore = useUsersStore()
 const feedbackStore = useFeedbackStore()
 
 const feedbackFormRef = ref(null)
 const submitting = ref(false)
 const submitLimitReached = ref(false)
-const showFeedbackDialog = ref(false)
+const showFeedbackDialog = ref(props.initiallyOpen)
+const redirectPending = ref(false)
+let redirectTimer
+let unmounted = false
+
+onUnmounted(() => {
+  unmounted = true
+  clearTimeout(redirectTimer)
+})
 
 const feedbackForm = reactive({
   feedback_type: [],
@@ -218,13 +233,19 @@ async function handleFeedbackSubmit() {
       throw new Error(feedbackStore.error || 'Unable to submit feedback right now.')
     }
 
+    notifySuccess($q, 'Thank you for your feedback!')
+    if (!unmounted) {
+      clearTimeout(redirectTimer)
+      redirectPending.value = true
+      redirectTimer = setTimeout(() => router.push('/'), 10000)
+    }
+
     try {
       await sendFeedbackEmail(sanitizedFeedback)
     } catch (emailError) {
       console.error('Feedback email notification failed:', emailError)
     }
 
-    notifySuccess($q, 'Thank you for your feedback!')
     resetFeedbackForm()
     feedbackFormRef.value?.resetValidation()
     submitLimitReached.value = await feedbackStore.hasReachedRecentSubmissionLimit(userId)

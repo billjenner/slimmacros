@@ -180,14 +180,25 @@ const routes = [
       },
       {
         path: 'feedback',
+        component: () => import('src/pages/Feedback.vue'),
+        meta: {
+          seo: {
+            title: 'Feedback',
+            description: 'User can submit feedback and suggestions for Slim Macros.',
+            canonicalPath: '/feedback',
+          },
+        },
+      },
+      {
+        path: 'feedback-list',
         component: () => import('src/pages/FeedbackList.vue'),
         meta: {
           requiresAuth: true,
           requiresAdmin: true,
           seo: {
-            title: 'Feedback',
+            title: 'Feedback List',
             description: 'View feedback submitted by Slim Macros users.',
-            canonicalPath: '/feedback',
+            canonicalPath: '/feedback-list',
           },
         },
       },
