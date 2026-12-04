@@ -59,8 +59,8 @@
                 <q-spinner v-if="loading" color="primary" size="24px" />
                 <q-icon
                   v-else
-                  :name="statusIcon(disclaimerAcknowledged)"
-                  :color="statusColor(disclaimerAcknowledged)"
+                  :name="statusIcon(disclaimer_acknowledged)"
+                  :color="statusColor(disclaimer_acknowledged)"
                   size="sm"
                 />
               </q-item-section>
@@ -74,7 +74,7 @@
                   information recorded or provided through this application.
                 </q-item-label>
                 <q-btn
-                  v-if="!disclaimerAcknowledged"
+                  v-if="!disclaimer_acknowledged"
                   class="self-start q-mt-sm"
                   color="primary"
                   label="I acknowledge"
@@ -266,7 +266,7 @@ const foodLogComplete = ref(null)
 const workoutLogComplete = ref(null)
 const supplementLogComplete = ref(null)
 const finalStepComplete = ref(null)
-const disclaimerAcknowledged = ref(false)
+const disclaimer_acknowledged = ref(false)
 const savingDisclaimer = ref(false)
 const disclaimerError = ref('')
 const savingCompletion = ref(false)
@@ -322,11 +322,11 @@ async function loadProgress() {
 
     if (!profileStore.error) {
       profileComplete.value = Boolean(profile?.diet_type)
-      if (profile && !Object.hasOwn(profile, 'disclaimerAcknowledged')) {
+      if (profile && !Object.hasOwn(profile, 'disclaimer_acknowledged')) {
         disclaimerError.value =
           'Disclaimer acknowledgement is not configured. Apply the profile schema update and retry.'
       } else {
-        disclaimerAcknowledged.value = profile?.disclaimerAcknowledged === true
+        disclaimer_acknowledged.value = profile?.disclaimer_acknowledged === true
       }
 
       if (profile && !Object.hasOwn(profile, 'getting_started_completed')) {
@@ -370,7 +370,7 @@ async function loadProgress() {
 }
 
 async function acknowledgeDisclaimer() {
-  if (!currentUserId.value || disclaimerAcknowledged.value || savingDisclaimer.value) {
+  if (!currentUserId.value || disclaimer_acknowledged.value || savingDisclaimer.value) {
     return
   }
   if (usersStore.currentUser?.user_id !== currentUserId.value) {
@@ -388,9 +388,9 @@ async function acknowledgeDisclaimer() {
   try {
     await saveDisclaimerAcknowledgement(supabase, userId)
     if (currentUserId.value === userId && usersStore.currentUser?.user_id === userId) {
-      disclaimerAcknowledged.value = true
+      disclaimer_acknowledged.value = true
       if (profileStore.currentProfile?.user_id === userId) {
-        profileStore.currentProfile.disclaimerAcknowledged = true
+        profileStore.currentProfile.disclaimer_acknowledged = true
       }
     }
   } catch (error) {

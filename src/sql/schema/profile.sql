@@ -31,7 +31,7 @@ create table public.profile (
   saturday_carbs numeric(5, 2) null,
   saturday_fat numeric(5, 2) null,
   is_active boolean not null default true,
-  disclaimerAcknowledged boolean NOT NULL DEFAULT false,
+  disclaimer_acknowledged boolean NOT NULL DEFAULT false,
   getting_started_completed boolean not null default false,
   created_at timestamp with time zone not null default now(),
   fname text not null default ''::text,

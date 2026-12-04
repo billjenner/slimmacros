@@ -5,9 +5,9 @@ export function hasCompletedFoodSetup(profileComplete, foodComplete, foodLogComp
 export function hasCompletedGettingStarted(userId, profile) {
   return Boolean(
     userId &&
-      profile?.user_id === userId &&
-      profile.disclaimerAcknowledged === true &&
-      profile.getting_started_completed === true,
+    profile?.user_id === userId &&
+    profile.disclaimer_acknowledged === true &&
+    profile.getting_started_completed === true,
   )
 }
 
@@ -28,13 +28,13 @@ export async function saveGettingStartedCompletion(client, userId) {
 export async function saveDisclaimerAcknowledgement(client, userId) {
   const { data, error } = await client
     .from('profile')
-    .update({ disclaimerAcknowledged: true })
+    .update({ disclaimer_acknowledged: true })
     .eq('user_id', userId)
-    .select('disclaimerAcknowledged')
+    .select('disclaimer_acknowledged')
     .single()
 
   if (error) throw error
-  if (data?.disclaimerAcknowledged !== true) {
+  if (data?.disclaimer_acknowledged !== true) {
     throw new Error('Unable to save disclaimer acknowledgement.')
   }
 }

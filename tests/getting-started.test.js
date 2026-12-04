@@ -28,7 +28,7 @@ test('only hides Getting Started after disclaimer acknowledgement and final comp
   assert.equal(
     hasCompletedGettingStarted('user-1', {
       user_id: 'user-1',
-      disclaimerAcknowledged: false,
+      disclaimer_acknowledged: false,
       getting_started_completed: true,
     }),
     false,
@@ -40,7 +40,7 @@ test('only hides Getting Started after disclaimer acknowledgement and final comp
   assert.equal(
     hasCompletedGettingStarted('user-1', {
       user_id: 'user-1',
-      disclaimerAcknowledged: true,
+      disclaimer_acknowledged: true,
       getting_started_completed: true,
     }),
     true,
@@ -125,7 +125,7 @@ test('saves disclaimer acknowledgement for the selected account', async () => {
       return this
     },
     async single() {
-      return { data: { disclaimerAcknowledged: true }, error: null }
+      return { data: { disclaimer_acknowledged: true }, error: null }
     },
   }
   const client = {
@@ -138,9 +138,9 @@ test('saves disclaimer acknowledgement for the selected account', async () => {
   await saveDisclaimerAcknowledgement(client, 'user-1')
   assert.deepEqual(calls, [
     ['from', 'profile'],
-    ['update', { disclaimerAcknowledged: true }],
+    ['update', { disclaimer_acknowledged: true }],
     ['eq', 'user_id', 'user-1'],
-    ['select', 'disclaimerAcknowledged'],
+    ['select', 'disclaimer_acknowledged'],
   ])
 })
 
