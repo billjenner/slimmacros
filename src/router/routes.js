@@ -182,6 +182,7 @@ const routes = [
         path: 'feedback',
         component: () => import('src/pages/Feedback.vue'),
         meta: {
+          requiresAuth: true,
           seo: {
             title: 'Feedback',
             description: 'User can submit feedback and suggestions for Slim Macros.',
