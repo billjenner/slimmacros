@@ -7,7 +7,7 @@
       label="Give Feedback"
       @click="showFeedbackDialog = true"
     />
-    <div v-if="redirectPending">Feedback submitted.</div>
+    <div v-if="redirectPending" class="feedback-confirmation">Feedback submitted</div>
   </div>
 
   <q-dialog v-model="showFeedbackDialog" persistent>
@@ -270,5 +270,15 @@ async function handleFeedbackSubmit() {
   margin-top: auto;
   padding: 24px;
   text-align: center;
+  font-size: 1.25rem;
+}
+
+.feedback-link :deep(.q-btn) {
+  font-size: inherit;
+}
+
+.feedback-confirmation {
+  font-size: inherit;
+  font-weight: 500;
 }
 </style>
