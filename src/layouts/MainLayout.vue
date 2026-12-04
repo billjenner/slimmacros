@@ -330,6 +330,7 @@ const deferredInstallPrompt = ref(null)
 const showInstallDialog = ref(false)
 const showSignOutDialog = ref(false)
 const showOfflineDialog = ref(false)
+const loadedProfileUserId = ref(null)
 
 const appVersion = process.env.APP_VERSION
 const appCommit = process.env.APP_COMMIT
@@ -352,6 +353,9 @@ const showLogin = computed(
 const showGettingStarted = computed(
   () =>
     isSignedIn.value &&
+    loadedProfileUserId.value === usersStore.currentUser?.user_id &&
+    (!profileStore.currentProfile ||
+      profileStore.currentProfile.user_id === usersStore.currentUser?.user_id) &&
     !hasCompletedGettingStarted(usersStore.currentUser?.user_id, profileStore.currentProfile),
 )
 
@@ -437,21 +441,26 @@ function handleAppInstalled() {
 onMounted(() => {
   window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
   window.addEventListener('appinstalled', handleAppInstalled)
-
-  if (usersStore.currentUser?.user_id) {
-    profileStore.loadCurrentProfile(usersStore.currentUser.user_id)
-  }
 })
 
 watch(
   () => usersStore.currentUser?.user_id,
-  (userId) => {
+  async (userId, previousUserId, onCleanup) => {
+    let active = true
+    onCleanup(() => {
+      active = false
+    })
+    loadedProfileUserId.value = null
     if (userId) {
-      profileStore.loadCurrentProfile(userId)
+      await profileStore.loadCurrentProfile(userId)
+      if (active && !profileStore.error) {
+        loadedProfileUserId.value = userId
+      }
     } else {
       profileStore.currentProfile = null
     }
   },
+  { immediate: true },
 )
 
 watch(
