@@ -180,7 +180,7 @@ const routes = [
       },
       {
         path: 'feedback',
-        component: () => import('pages/Feedback.vue'),
+        component: () => import('src/pages/FeedbackList.vue'),
         meta: {
           requiresAuth: true,
           requiresAdmin: true,
